@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ASHEN HOLLOW</title>
+  <style>
+    :root{--blood:#9e2f23;--ember:#d68b45;--ink:#090909;--paper:#d8ccb2;--dim:#918977;--green:#78956e}
+    *{box-sizing:border-box} html,body{height:100%;margin:0} body{background:#090909;color:var(--paper);font-family:Georgia,'Times New Roman',serif;overflow:hidden}
+    #game{height:100%;display:grid;grid-template-columns:300px 1fr 280px;position:relative;background:radial-gradient(circle at 52% 40%,#20201d 0,#10100f 38%,#080808 78%)}
+    #game:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+    aside,main{position:relative;z-index:1} aside{border-right:1px solid #302d27;padding:24px 22px;background:rgba(8,8,8,.58)} aside.right{border-right:0;border-left:1px solid #302d27}
+    .kicker{font-family:system-ui,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:4px;color:var(--ember)} h1{font-size:34px;line-height:.9;margin:14px 0 22px;letter-spacing:2px}.rule{height:1px;background:linear-gradient(90deg,var(--blood),transparent);margin:18px 0}
+    .stat{display:grid;grid-template-columns:72px 1fr 32px;align-items:center;margin:12px 0;font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px}.bar{height:7px;border:1px solid #48443a;background:#171715}.fill{height:100%;transition:width .35s}.hp{background:var(--blood)}.san{background:#8d8266}.stamina{background:var(--green)}
+    main{display:flex;flex-direction:column;padding:28px 38px 24px}.topline{display:flex;justify-content:space-between;align-items:center;height:24px;font-family:system-ui,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--dim)}
+    #scene{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:760px;width:100%;margin:auto}.eyebrow{color:var(--blood);font-family:system-ui,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:4px;margin-bottom:12px}
+    #title{font-size:clamp(38px,5vw,68px);line-height:.92;margin:0 0 22px;letter-spacing:-1px;text-shadow:0 4px 24px #000}#story{max-width:660px;font-size:17px;line-height:1.7;color:#c4baa2;margin:0 0 24px;min-height:86px}
+    #choices{display:flex;flex-direction:column;gap:8px}button.choice{border:1px solid #3a3831;background:rgba(18,18,16,.9);color:var(--paper);min-height:48px;padding:10px 16px;text-align:left;font-family:system-ui,sans-serif;font-size:12px;letter-spacing:.5px;cursor:pointer;transition:.16s;position:relative}button.choice:hover,button.choice:focus{border-color:var(--ember);background:#24211b;transform:translateX(5px);outline:none}button.choice span.num{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid #555044;color:var(--ember);margin-right:12px;font-family:Georgia,serif}button.choice:disabled{opacity:.38;cursor:not-allowed;transform:none}
+    .section-title{font-family:system-ui,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:3px;color:var(--dim);margin:22px 0 10px}.inventory{display:grid;gap:7px}.item{display:flex;justify-content:space-between;border-bottom:1px solid #282820;padding:8px 0;font-size:13px}.item i{color:var(--ember);font-style:normal;font-family:system-ui,sans-serif;font-size:10px}
+    #log{height:210px;overflow:hidden;color:#777360;font-size:12px;line-height:1.55}.logline{border-left:1px solid #3c392f;padding-left:9px;margin:7px 0}.logline.danger{border-color:var(--blood);color:#b9a393}
+    #journal{font-size:12px;line-height:1.6;color:#9b947f} #journal div{margin-bottom:8px}
+    #combat{display:none;border:1px solid #5a3229;background:#120c0a;margin-bottom:14px;padding:12px}.combatrow{display:flex;justify-content:space-between;font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:1px}.enemybar{height:5px;background:#24201d;margin-top:7px}.enemybar div{height:100%;background:var(--blood);transition:width .3s}
+    #toast{position:absolute;z-index:5;left:50%;bottom:18px;transform:translate(-50%,30px);background:#ded2b5;color:#17130f;padding:10px 16px;font-family:system-ui,sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:2px;opacity:0;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}
+    #overlay{display:none;position:absolute;z-index:20;inset:0;background:rgba(5,5,5,.94);align-items:center;justify-content:center;text-align:center}#overlay.show{display:flex}#overlay div{max-width:550px;padding:30px}.overline{color:var(--blood);letter-spacing:5px;font-size:10px;text-transform:uppercase}#overlay h2{font-size:58px;margin:16px 0}#overlay p{color:#aba18a;line-height:1.7}#overlay button{margin-top:12px;padding:12px 22px;border:1px solid var(--ember);background:transparent;color:var(--paper);cursor:pointer;text-transform:uppercase;letter-spacing:2px;font-size:10px}
+    @media(max-width:900px){#game{grid-template-columns:220px 1fr}.right{display:none}main{padding:20px}#title{font-size:42px}}
+    @media(max-width:620px){#game{grid-template-columns:1fr}aside:not(.right){display:none}main{padding:18px 16px}.topline{font-size:8px}#title{font-size:38px}#story{font-size:15px}}
+  </style>
+</head>
+<body>
+<div id="game">
+  <aside>
+    <div class="kicker">Case File 06</div><h1>ASHEN<br>HOLLOW</h1>
+    <div class="rule"></div>
+    <div class="stat"><span>Health</span><div class="bar"><div id="hpbar" class="fill hp" style="width:100%"></div></div><b id="hpval">100</b></div>
+    <div class="stat"><span>Resolve</span><div class="bar"><div id="sanbar" class="fill san" style="width:100%"></div></div><b id="sanval">100</b></div>
+    <div class="stat"><span>Stamina</span><div class="bar"><div id="stabar" class="fill stamina" style="width:100%"></div></div><b id="staval">100</b></div>
+    <div class="section-title">Pack</div><div id="inventory" class="inventory"></div>
+  </aside>
+  <main>
+    <div class="topline"><span id="location">ASHEN HOLLOW / 11:48 PM</span><span id="progress">I · ARRIVAL</span></div>
+    <section id="scene">
+      <div id="combat"><div class="combatrow"><span id="enemyname">THE WARDEN</span><span id="enemystatus">Threat</span></div><div class="enemybar"><div id="enemyhp"></div></div></div>
+      <div class="eyebrow" id="eyebrow">PROLOGUE</div>
+      <h2 id="title">The road ends</h2>
+      <p id="story"></p>
+      <div id="choices"></div>
+    </section>
+  </main>
+  <aside class="right">
+    <div class="section-title" style="margin-top:0">Chronicle</div><div id="log"></div>
+    <div class="section-title">Notes</div><div id="journal"></div>
+  </aside>
+</div>
+<div id="toast"></div>
+<div id="overlay"><div><div class="overline" id="overline">THE NIGHT REMEMBERs</div><h2 id="overTitle">Lost to Hollow</h2><p id="overText"></p><button onclick="game.reset()">Begin again</button></div></div>
+
+<script>
+const game={
+ hp:100,san:100,sta:100,chapter:0,scene:'road',inventory:{},journal:[],log:[],enemy:null,
+ data:{
+  road:{eyebrow:'PROLOGUE',title:'The road ends',location:'ASHEN HOLLOW / 11:48 PM',progress:'I · ARRIVAL',story:'Rain needles the abandoned road. Your sister Mara’s last letter promised a burial, not a disappearance. Then the church bell tolls thirteen times—though no town appears on your map—and the engine dies beneath you.',choices:[
+   {text:'Walk toward the light in the valley',go:'gate'},
+   {text:'Search the wrecked car for supplies',action(){game.add('Flashlight');game.add('Rag');game.renderScene('road_search')}} ,
+   {text:'Ignore the bell and wait in the car',action(){game.damage('san',12);game.renderScene('road_wait')}}]},
+  road_search:{eyebrow:'PROLOGUE',title:'Things left behind',location:'THE OLD ROAD / 12:01 AM',progress:'I · ARRIVAL',story:'Beneath the passenger seat you find a flashlight and a bloodied rag. A child’s voice whispers from the dead radio: “Do not let the keeper see Mara.”',choices:[{text:'Follow the voice toward the valley',go:'gate'}]},
+  road_wait:{eyebrow:'PROLOGUE',title:'The knocking',location:'THE OLD ROAD / 12:07 AM',progress:'I · ARRIVAL',story:'Something knocks from inside the trunk. Once. Twice. Seven times. The voice stops. You leave the car before you discover what it wants.',choices:[{text:'Run toward the valley',go:'gate'}]},
+  gate:{eyebrow:'CHAPTER I',title:'The iron gate',location:'WESTERN GATE / 12:15 AM',progress:'I · THE GATE',story:'Ashen Hollow kneels behind a rusted gate. The dead town is watching through dark windows. At the gatehouse, a pale attendant holds out a ledger. “Residents only,” she says. “Which one are you?”',choices:[
+   {text:'Claim Mara’s name',action(){game.addNote('The gate attendant knows Mara.');game.renderScene('gate_claim')}},
+   {text:'Pretend to be the census clerk',action(){game.addNote('You are carrying a stranger’s lie.');game.san-=8;game.renderScene('gate_lie')}},
+   {text:'Break the gate lock',action(){game.checkSta(15,'gate_force','gate_fail')}}]},
+  gate_claim:{eyebrow:'CHAPTER I',title:'Mara is listed',location:'WESTERN GATE / 12:19 AM',progress:'I · THE GATE',story:'The attendant opens the ledger to your sister’s name. Beneath it: MISSING — RESIDENT IN GOOD STANDING. She stamps you with a black mark and points beyond the square.',choices:[{text:'Enter Ashen Hollow',go:'square'}]},
+  gate_lie:{eyebrow:'CHAPTER I',title:'The wrong book',location:'WESTERN GATE / 12:21 AM',progress:'I · THE GATE',story:'The attendant smiles too slowly. “Clerks arrive on Thursdays.” The gate swings open anyway. A thin, impossible shadow follows you inside.',choices:[{text:'Move quickly toward the square',go:'square'}]},
+  gate_force:{eyebrow:'CHAPTER I',title:'The gate yields',location:'WESTERN GATE / 12:23 AM',progress:'I · THE GATE',story:'The lock tears free. Something shrieks in the distance. For half a heartbeat, every window in town turns to face you.',choices:[{text:'Continue into the square',go:'square'}]},
+  gate_fail:{eyebrow:'CHAPTER I',title:'A warning',location:'WESTERN GATE / 12:24 AM',progress:'I · THE GATE',story:'The lock holds. You stagger back as the gate’s iron teeth scrape shut. The effort has cost you dearly, but the attendant has left the hinges exposed.',choices:[{text:'Enter through the broken hinge',go:'square'}]},
+  square:{eyebrow:'CHAPTER II',title:'The square',location:'TOWN SQUARE / 12:31 AM',progress:'II · THE EMPTY MARKET',story:'Three streets meet beneath a dead clock. A chapel is locked. Mara’s coat hangs from a butcher’s sign. The mortuary across the square has a warm light below its door.',choices:[
+   {text:'Go to the mortuary',go:'mortuary'},
+   {text:'Search Mara’s coat',action(){game.add('Silver Key');game.renderScene('coat')}},
+   {text:'Enter the chapel',go:'chapel'}]},
+  coat:{eyebrow:'CHAPTER II',title:'The message',location:'TOWN SQUARE / 12:34 AM',progress:'II · THE EMPTY MARKET',story:'A silver key rests in Mara’s pocket. Sewn into the lining is a sentence: “The Warden keeps everyone who leaves.” You also spot muddy footprints leading to the mortuary.',choices:[{text:'Follow the footprints',go:'mortuary'},{text:'Unlock the chapel',go:'chapel'}]},
+  mortuary:{eyebrow:'CHAPTER II',title:'The last honest room',location:'MORTUARY / 12:42 AM',progress:'II · THE MORTUARY',story:'A mortician with no reflection ushers you behind a curtain. In the next room lies Mara—breathing, cold, and strapped inside a stone coffin. “The Warden will come,” he whispers. “Make one of you real.”',choices:[
+   {text:'Free Mara with the Silver Key',action(){if(game.inventory['Silver Key']){game.add('Mara’s Locket');game.renderScene('mara')}else{game.damage('san',18);game.renderScene('no_key')}}},
+   {text:'Ask the mortician what he knows',action(){game.addNote('The mortician remembers the original town bell.');game.renderScene('mortician')}},
+   {text:'Hide and wait',go:'warden'}]},
+  no_key:{eyebrow:'CHAPTER II',title:'The lock bites',location:'MORTUARY / 12:44 AM',progress:'II · THE MORTUARY',story:'There is no key. The coffin lid whispers shut around your hands. A trickle of old blood runs over the brass handles. The mortician is gone.',choices:[{text:'Search Mara for the key',go:'mara_key'},{text:'Run into the chapel',go:'chapel'}]},
+  mara_key:{eyebrow:'CHAPTER II',title:'Her pulse',location:'MORTUARY / 12:47 AM',progress:'II · THE MORTUARY',story:'Mara’s pulse stops under your fingers. Something inside the coffin becomes very still. Then a key turns in the mortuary door behind you.',choices:[{text:'Open the coffin',action(){game.add('Mara’s Locket');game.renderScene('mara')}},{text:'Stand beside Mara',go:'warden'}]},
+  mortician:{eyebrow:'CHAPTER II',title:'The old bell',location:'MORTUARY / 12:46 AM',progress:'II · THE MORTUARY',story:'“Ashen Hollow had no bell until the Warden rang the missing,” he says. “The bell keeps a copy of everyone it claims. The original is free. The copy belongs to the town.”',choices:[{text:'Search for Mara beneath the sheet',action(){game.add('Mara’s Locket');game.renderScene('mara')}},{text:'Take the mortician’s lamp',action(){game.add('Oil Lamp');game.renderScene('lamp')}}]},
+  mara:{eyebrow:'CHAPTER II',title:'A face at the window',location:'MORTUARY / 12:49 AM',progress:'II · THE MORTUARY',story:'The coffin opens. Mara rises—but her eyes are vacant. “You came for me,” she says, and presses a locket into your hand. The Warden’s boots scrape down the corridor.',choices:[{text:'Face the Warden',go:'warden'},{text:'Hide Mara in the chapel',go:'chapel'},{text:'Use the locket to remember Mara',action(){game.san=Math.min(100,game.san+25);game.addNote('Mara’s locket restored your memory of her.');game.renderScene('mara_memory')}}]},
+  mara_memory:{eyebrow:'CHAPTER II',title:'The human truth',location:'MORTUARY / 12:52 AM',progress:'II · THE MORTUARY',story:'The locket carries a photograph of Mara laughing in summer. The copy in the coffin remembers your name. It is not enough to save both of you—yet.',choices:[{text:'Defend Mara and fight',go:'warden'}]},
+  lamp:{eyebrow:'CHAPTER II',title:'Old fire',location:'MORTUARY / 12:50 AM',progress:'II · THE MORTUARY',story:'The oil lamp burns a cold blue. Mara wakes under the sheet, blinking at the flame. “It cannot eat what it can see,” she says.',choices:[{text:'Take Mara to the chapel',go:'chapel'},{text:'Face the Warden',go:'warden'}]},
+  chapel:{eyebrow:'CHAPTER III',title:'The thirteenth pew',location:'CHAPEL / 1:03 AM',progress:'III · THE UNHOLY CHORUS',story:'The chapel is crowded with empty coats. At the altar hangs Mara’s original confession, dated tomorrow. Thirteen pews stretch toward the pulpit. The Warden waits beyond the doors.',choices:[
+   {text:'Ring the altar bell',action(){game.addNote('The bell has been rung backward.');game.renderScene('bell')}},
+   {text:'Read Mara’s confession',action(){game.damage('san',14);game.addNote('Mara feared the Hollow copied what people loved.');game.renderScene('confession')}},
+   {text:'Set a trap with the Rag',action(){if(game.inventory.Rag){game.addNote('The chapel entrance is bound with cloth soaked in bitter ash.');game.renderScene('trap')}else game.renderScene('chapel_no_items')}}]},
+  chapel_no_items:{eyebrow:'CHAPTER III',title:'No weapon but doubt',location:'CHAPEL / 1:07 AM',progress:'III · THE UNHOLY CHORUS',story:'Nothing is at hand except names carved into the pew. The Warden’s shadow fills the doorway.',choices:[{text:'Confront the Warden',go:'warden'}]},
+  bell:{eyebrow:'CHAPTER III',title:'The town forgets',location:'CHAPEL / 1:09 AM',progress:'III · THE UNHOLY CHORUS',story:'You strike the tiny altar bell. All thirteen doors open. Ashen Hollow screams, then falls silent. The Warden has lost its copy—the first crack in the town’s hunger.',choices:[{text:'Follow it into the bell tower',go:'warden'}]},
+  confession:{eyebrow:'CHAPTER III',title:'A borrowed life',location:'CHAPEL / 1:11 AM',progress:'III · THE UNHOLY CHORUS',story:'The confession is Mara’s handwriting, but the ink is wet. “I let it in. I wanted to return alive.” Something wearing Mara’s smile enters through the vestry.',choices:[{text:'Challenge the copy',go:'warden'}]},
+  trap:{eyebrow:'CHAPTER III',title:'Ash and cloth',location:'CHAPEL / 1:08 AM',progress:'III · THE UNHOLY CHORUS',story:'The rag burns with an acrid flash. The Warden enters, ragged and furious, but the trap has stripped away its first layer of shadow.',choices:[{text:'Strike before it reforms',go:'warden'}]},
+  warden:{eyebrow:'FINAL CHAPTER',title:'The Warden',location:'CHAPEL STEPS / 1:30 AM',progress:'IV · THIRTEEN BELLS',story:'The Warden wears a crown of keys and your sister’s face. “Only an original may leave,” it says. “Choose who remains.”',choices:[
+   {text:'Fight the Warden',action(){game.startCombat()}},
+   {text:'Offer Mara’s locket',action(){if(game.inventory['Mara’s Locket'])game.renderScene('truth_offer');else{game.damage('san',20);game.renderScene('warden')}}},
+   {text:'Ask the Warden who it was before',go:'warden_truth'}]},
+  warden_truth:{eyebrow:'FINAL CHAPTER',title:'A face beneath',location:'CHAPEL STEPS / 1:32 AM',progress:'IV · THIRTEEN BELLS',story:'The Warden lowers its hood. Beneath is Mara’s face—and yours, and the faces of everyone who vanished. It was never a monster. It was the first copy, desperate to remain remembered.',choices:[{text:'Break the crown of keys',go:'fight'}]},
+  truth_offer:{eyebrow:'FINAL CHAPTER',title:'The photograph burns',location:'CHAPEL STEPS / 1:33 AM',progress:'IV · THIRTEEN BELLS',story:'You hold Mara’s locket above the flame. The Warden lunges, but sees its own face in the photograph. For one instant, every bell in town rings the hour.',choices:[{text:'End the cycle',go:'fight'}]},
+  fight:{eyebrow:'FINAL CHAPTER',title:'The last bell',location:'CHURCH BELL / 1:37 AM',progress:'IV · THIRTEEN BELLS',story:'The Warden retreats toward the bell tower. The town quivers around you, waiting to decide which memory is real.',choices:[{text:'Climb and destroy the bell',action(){game.startCombat(true)}},{text:'Call Mara’s true name',action(){game.addNote('You remember Mara before Ashen Hollow does.');game.renderScene('final_name')}}]},
+  final_name:{eyebrow:'ENDING',title:'Mara, remember',location:'CHURCH BELL / 1:38 AM',progress:'IV · THE NAMES',story:'You speak the name on the photograph, not the name in the ledger. Mara grips your hand. “You found me before the town could rewrite me.”',choices:[{text:'Ring the bell once for the originals',action(){game.ending('dawn')}}]},
+ }
+};
+
+function el(id){return document.getElementById(id)}
+const G=game;
+G.renderScene=function(key){
+ if(!G.data[key]) return;G.scene=key;const d=G.data[key];el('eyebrow').textContent=d.eyebrow;el('title').textContent=d.title;el('story').textContent=d.story;el('location').textContent=d.location;el('progress').textContent=d.progress;el('combat').style.display='none';G.log.unshift(d.title);G.update();el('choices').innerHTML='';d.choices.forEach((c,i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="num">${i+1}</span>${c.text}`;b.onclick=()=>{if(c.go)G.renderScene(c.go);else c.action&&c.action()};el('choices').appendChild(b)});
+};
+G.add=function(item){if(!G.inventory[item])G.inventory[item]=1;else G.inventory[item]++;G.toast(item+' obtained');G.update()};
+G.addNote=function(note){G.journal.unshift(note);G.update()};
+G.damage=function(which,n){G[which]=Math.max(0,G[which]-n);G.toast('−'+n+' '+(which==='san'?'resolve':which));G.update();if(G.hp<=0||G.san<=0)G.ending(G.hp<=0?'death':'madness')};
+G.checkSta=function(n,yes,no){if(G.sta>=n){G.sta-=n;G.renderScene(yes)}else G.renderScene(no);G.update()};
+G.toast=function(t){el('toast').textContent=t;el('toast').classList.add('show');clearTimeout(G.to);G.to=setTimeout(()=>el('toast').classList.remove('show'),1400)};
+G.update=function(){el('hpbar').style.width=G.hp+'%';el('sanbar').style.width=G.san+'%';el('stabar').style.width=G.sta+'%';el('hpval').textContent=G.hp;el('sanval').textContent=G.san;el('staval').textContent=G.sta;el('inventory').innerHTML=Object.entries(G.inventory).map(([k,v])=>`<div class="item"><span>${k}</span><i>${v>1?'×'+v:'EQUIPPED'}</i></div>`).join('')||'<div class="item"><span>Empty</span><i>—</i></div>';el('log').innerHTML=G.log.slice(0,5).map((x,i)=>`<div class="logline ${i===0?'danger':''}">${x}</div>`).join('');el('journal').innerHTML=G.journal.map(x=>'<div>◆ '+x+'</div>').join('')||'<div>No observations yet.</div>'};
+G.startCombat=function(final=false){G.enemy={hp:100,max:100,final};el('combat').style.display='block';el('title').textContent='The Warden turns';el('story').textContent='It sheds the shape of Mara. The bell rope coils behind it like a spine. You have one chance to strike, guard, or invoke the locket.';el('choices').innerHTML='';const acts=[['Strike',{key:'strike'}],['Guard',{key:'guard'}],['Invoke memory',{key:'memory'}]];acts.forEach(([t,o],i)=>{const b=document.createElement('button');b.className='choice';b.innerHTML=`<span class="num">${i+1}</span>${t}`;b.onclick=()=>G.combat(o.key,final);el('choices').appendChild(b)});G.updateEnemy()};
+G.updateEnemy=function(){el('enemyhp').style.width=G.enemy.hp+'%' ;el('enemystatus').textContent=G.enemy.hp>60?'Threatening':G.enemy.hp>25?'Unraveling':'Exposed'};
+G.combat=function(action,final){if(!G.enemy)return;if(action==='guard'){G.sta=Math.min(100,G.sta+20);G.damage('san',4)}else if(action==='memory'){if(G.inventory['Mara’s Locket']){G.enemy.hp-=35;G.san=Math.min(100,G.san+8);G.toast('Memory cuts through')}else{G.damage('san',12);G.toast('The locket is missing')}}else{G.enemy.hp-=G.sta>=25?28:18;G.sta=Math.max(0,G.sta-25)}G.updateEnemy();G.update();if(G.enemy.hp<=0){G.enemy=null;G.ending(final?'dawn':'survive') ;return}G.enemyAttack(action)};
+G.enemyAttack=function(action){const dmg=action==='guard'?7:12+Math.floor(Math.random()*7);G.damage('hp',dmg);G.log.unshift('The Warden strikes');G.update()};
+G.ending=function(type){const o={dawn:['THE BELL STOPS','True dawn','Ashen Hollow wakes on the hill, but no one remembers hearing bells. Mara stands beside you at the road. In the valley behind you, thirteen names fade from the old gravestones.'],survive:['THE ORIGINALS','One road remains','The Warden falls apart. Mara does not. The gate opens at sunrise, and for the first time Ashen Hollow lets someone leave without taking their face.'],death:['BURIED IN ASH','Lost to Hollow','When the hollow finds no courage left, it writes your name in the census and closes the road.'],madness:['THE THIRTEENTH COPY','Forgotten','You remember Mara perfectly—so perfectly that she becomes a stranger. Ashen Hollow keeps the memory and discards the person.']};const a=o[type];el('overline').textContent=a[0];el('overTitle').textContent=a[1];el('overText').textContent=a[2];el('overlay').classList.add('show')};
+G.reset=function(){location.reload()};
+
+addEventListener('keydown',e=>{if(e.key>=1&&e.key<=9){const b=el('choices').querySelectorAll('button')[+e.key-1];if(b&&!b.disabled)b.click()}});
+G.renderScene('road');
+</script>
+</body>
+</html>
